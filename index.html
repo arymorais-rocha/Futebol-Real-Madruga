@@ -18,8 +18,11 @@
   .notice b { color:#fff; }
   .list-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
   h2 { font-size:18px; margin:0; color:var(--green); }
-  .status-bar { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .status-bar { display:flex; align-items:center; gap:8px; font-size:13px; flex-wrap:wrap; }
   .badge-count { background:#26382c; border:1px solid #35483a; padding:4px 10px; border-radius:999px; font-weight:bold; color:#fff; }
+  .clear-all-btn { background:transparent; border:1px solid #5c3737; color:#ff9494; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:bold; width:auto; cursor:pointer; }
+  .clear-all-btn:hover:not(:disabled) { background:#3b2121; color:#ffb8b8; filter:none; }
+  .clear-all-btn:disabled { opacity:0.4; cursor:not-allowed; }
   .live-dot { display:inline-flex; align-items:center; gap:5px; color:var(--green); font-weight:bold; font-size:12px; }
   .live-dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
   .live-dot.syncing { color:#ffd166; }
@@ -78,6 +81,7 @@
       <div class="status-bar">
         <span class="live-dot" id="liveStatus">Ao vivo</span>
         <span class="badge-count" id="counter">0 / 20</span>
+        <button type="button" class="clear-all-btn" id="clearAllBtn" title="Limpar todos os nomes para o próximo jogo">Limpar todos</button>
       </div>
     </div>
 
@@ -118,6 +122,7 @@
   const signupForm = document.getElementById("signupForm");
   const playerNameInput = document.getElementById("playerName");
   const submitBtn = document.getElementById("submitBtn");
+  const clearAllBtn = document.getElementById("clearAllBtn");
   const counterEl = document.getElementById("counter");
   const feedbackEl = document.getElementById("feedback");
   const liveStatusEl = document.getElementById("liveStatus");
@@ -183,6 +188,7 @@
     });
 
     counterEl.textContent = `${confirmados} / 20`;
+    clearAllBtn.disabled = confirmados === 0 || enviando;
     const lotado = confirmados >= 20;
     playerNameInput.disabled = lotado || enviando;
     submitBtn.disabled = lotado || enviando;
@@ -211,6 +217,7 @@
 
     enviando = true;
     submitBtn.disabled = true;
+    clearAllBtn.disabled = true;
     submitBtn.textContent = "ENVIANDO...";
     setStatus("Salvando...", true);
 
@@ -234,6 +241,38 @@
     } finally {
       enviando = false;
       submitBtn.textContent = "ENVIAR";
+      setStatus("Ao vivo", false);
+      carregarLista(true);
+    }
+  });
+
+  clearAllBtn.addEventListener("click", async () => {
+    if (enviando) return;
+    if (!confirm("Deseja limpar todos os nomes da lista para o próximo jogo?")) return;
+
+    enviando = true;
+    clearAllBtn.disabled = true;
+    submitBtn.disabled = true;
+    setStatus("Limpando...", true);
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "clear" })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        renderLista(data.jogadores);
+        showFeedback("Lista limpa para o próximo jogo!");
+      } else {
+        showFeedback(data.error || "Não foi possível limpar a lista.", true);
+      }
+    } catch (err) {
+      showFeedback("Erro de conexão. Tente novamente.", true);
+    } finally {
+      enviando = false;
       setStatus("Ao vivo", false);
       carregarLista(true);
     }
