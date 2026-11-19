@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racha Society</title>
+<style>
+  :root { color-scheme: dark; --bg:#101814; --panel:#1b2921; --green:#8ee36b; --muted:#b8c7bc; --danger:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:22px 14px 40px; background:linear-gradient(160deg,#14251a,#0d1210 65%); color:#f5f7f5; font-family:Arial,Helvetica,sans-serif; }
+  main { max-width:620px; margin:auto; }
+  .card { background:var(--panel); border:1px solid #35483a; border-radius:18px; padding:20px; margin-bottom:15px; box-shadow:0 10px 28px #0005; }
+  h1 { margin:0 0 14px; text-align:center; font-size:27px; }
+  .details { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .detail { background:#26382c; border-radius:12px; padding:12px; text-align:center; }
+  .detail strong { display:block; color:var(--green); margin-bottom:4px; }
+  .notice { line-height:1.5; color:var(--muted); font-size:14px; }
+  .notice b { color:#fff; }
+  .list-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  h2 { font-size:18px; margin:0; color:var(--green); }
+  .status-bar { display:flex; align-items:center; gap:8px; font-size:13px; }
+  .badge-count { background:#26382c; border:1px solid #35483a; padding:4px 10px; border-radius:999px; font-weight:bold; color:#fff; }
+  .live-dot { display:inline-flex; align-items:center; gap:5px; color:var(--green); font-weight:bold; font-size:12px; }
+  .live-dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
+  .live-dot.syncing { color:#ffd166; }
+  .live-dot.syncing::before { background:#ffd166; box-shadow:0 0 8px #ffd166; }
+  .signup-form { display:flex; gap:8px; margin-bottom:14px; }
+  .signup-form input { flex:1; min-width:0; background:#26382c; border:1px solid #3c5443; border-radius:12px; padding:12px 14px; color:#fff; font-size:15px; outline:none; }
+  .signup-form input:focus { border-color:var(--green); }
+  .signup-form button { width:auto; padding:12px 20px; white-space:nowrap; }
+  .feedback { font-size:13px; margin:-6px 0 12px; min-height:18px; color:var(--green); }
+  .feedback.error { color:var(--danger); }
+  .players { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .player { display:flex; align-items:center; justify-content:space-between; gap:8px; background:#26382c; border:1px solid transparent; border-radius:10px; padding:9px 11px; min-height:43px; }
+  .player.filled { border-color:#3a5642; }
+  .player-left { display:flex; align-items:center; gap:8px; min-width:0; }
+  .number { color:var(--green); font-weight:bold; min-width:22px; }
+  .player-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:bold; color:#fff; }
+  .player-empty { color:#8fa094; font-size:14px; }
+  .remove-btn { background:transparent; border:0; color:#8fa094; font-size:14px; padding:2px 6px; width:auto; border-radius:6px; cursor:pointer; }
+  .remove-btn:hover { background:#35483a; color:var(--danger); filter:none; }
+  button { width:100%; border:0; border-radius:12px; padding:14px 16px; background:var(--green); color:#142016; font-weight:800; font-size:16px; cursor:pointer; }
+  button:hover:not(:disabled) { filter:brightness(1.05); }
+  button:disabled { opacity:0.55; cursor:not-allowed; }
+  .rules { display:none; margin-top:14px; padding:15px; background:#26382c; border-radius:12px; line-height:1.55; color:#e9f0ea; }
+  .rules.open { display:block; }
+  .rules h3 { margin:12px 0 4px; color:var(--green); font-size:15px; }
+  .rules h3:first-child { margin-top:0; }
+  .rules p { margin:4px 0; font-size:14px; }
+  .footer { text-align:center; color:var(--muted); font-size:13px; padding:8px; }
+  @media (max-width:460px) { .players { grid-template-columns:1fr; } h1 { font-size:24px; } .signup-form { flex-direction:column; } .signup-form button { width:100%; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <h1>⚽🔥 HOJE TEM RACHA! 🔥⚽</h1>
+    <div class="details">
+      <div class="detail"><strong>📅 DIA</strong>Hoje</div>
+      <div class="detail"><strong>⏰ HORÁRIO</strong>21h50</div>
+      <div class="detail"><strong>🏟️ LOCAL</strong>Society – Campo Sintético</div>
+      <div class="detail"><strong>💰 VALOR</strong>Galera do grupo não paga</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🚨 CONFIRMAÇÃO DE PRESENÇA</h2>
+    <div class="notice">
+      <p><b>Racha exclusivo para integrantes do grupo.</b></p>
+      <p>Para confirmar, coloque seu próprio nome abaixo e clique em <b>ENVIAR</b>. Não coloque nomes de terceiros nem convide pessoas de fora.</p>
+      <p>Se desistir, libere sua vaga e avise no grupo. Se não completar 20 jogadores, serão abertas vagas para pessoas de fora.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="list-header">
+      <h2>📋 LISTA DE JOGADORES</h2>
+      <div class="status-bar">
+        <span class="live-dot" id="liveStatus">Ao vivo</span>
+        <span class="badge-count" id="counter">0 / 20</span>
+      </div>
+    </div>
+
+    <form class="signup-form" id="signupForm">
+      <input type="text" id="playerName" placeholder="Digite seu nome completo ou apelido" maxlength="35" required autocomplete="off">
+      <button type="submit" id="submitBtn">ENVIAR</button>
+    </form>
+    <div class="feedback" id="feedback"></div>
+
+    <div class="players" id="players"></div>
+    <p class="footer">Sincronizado automaticamente com a planilha do grupo.</p>
+  </section>
+
+  <section class="card">
+    <button id="rulesButton" type="button" aria-expanded="false" aria-controls="rules">⚽ VER REGRAS DO RACHA ▼</button>
+    <div class="rules" id="rules">
+      <h3>1. Faltas e respeito</h3>
+      <p>Marcou, parou: quem sofreu a falta e pediu, o jogo para. Respeite a chamada do adversário, sem discussões. Todas as faltas serão cobradas do lateral.</p>
+      <h3>2. Mão na bola</h3>
+      <p>Mão colada ao corpo: segue o jogo. Mão aberta ou na trajetória do gol: falta.</p>
+      <h3>3. Segurança</h3>
+      <p>Carrinho de qualquer tipo é proibido. Evite entradas fortes e jogadas perigosas.</p>
+      <h3>4. Goleiro e cobranças</h3>
+      <p>No recuo com o pé, o goleiro joga somente com os pés. Laterais e escanteios são cobrados com os pés, com a bola sobre a linha.</p>
+      <h3>5. Tempo e rodízio</h3>
+      <p>Partidas de 10 minutos ou 2 gols. Quem ganha fica. Em caso de empate, os dois times saem. Se necessário, par ou ímpar define a rotação. Com mais de dois times, haverá rodízio, respeitando a ordem de espera.</p>
+      <h3>❤️ Regra principal</h3>
+      <p>Respeito, bom senso, jogo limpo e diversão!</p>
+    </div>
+  </section>
+  <div class="footer">🔥 BOM JOGO, GALERA! ⚽</div>
+</main>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGhxSl7PAbP2etS07aPEZ8jrybrQl4eCzD86bg-diAn1b640IFWCrTSSE4M9ccE6Kt/exec";
+
+  const playersContainer = document.getElementById("players");
+  const signupForm = document.getElementById("signupForm");
+  const playerNameInput = document.getElementById("playerName");
+  const submitBtn = document.getElementById("submitBtn");
+  const counterEl = document.getElementById("counter");
+  const feedbackEl = document.getElementById("feedback");
+  const liveStatusEl = document.getElementById("liveStatus");
+
+  let enviando = false;
+
+  function setStatus(texto, sincronizando = false) {
+    liveStatusEl.textContent = texto;
+    liveStatusEl.classList.toggle("syncing", sincronizando);
+  }
+
+  function showFeedback(msg, isError = false) {
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.toggle("error", isError);
+    if (msg) {
+      setTimeout(() => {
+        if (feedbackEl.textContent === msg) feedbackEl.textContent = "";
+      }, 4500);
+    }
+  }
+
+  function renderLista(jogadores) {
+    playersContainer.innerHTML = "";
+    let confirmados = 0;
+
+    jogadores.forEach(item => {
+      const temNome = Boolean(item.nome);
+      if (temNome) confirmados++;
+
+      const row = document.createElement("div");
+      row.className = "player" + (temNome ? " filled" : "");
+
+      const left = document.createElement("div");
+      left.className = "player-left";
+
+      const num = document.createElement("span");
+      num.className = "number";
+      num.textContent = item.vaga + ".";
+
+      const spanNome = document.createElement("span");
+      if (temNome) {
+        spanNome.className = "player-name";
+        spanNome.textContent = item.nome;
+      } else {
+        spanNome.className = "player-empty";
+        spanNome.textContent = "Vaga disponível";
+      }
+
+      left.append(num, spanNome);
+      row.appendChild(left);
+
+      if (temNome) {
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "remove-btn";
+        btnDel.title = "Liberar vaga";
+        btnDel.textContent = "✕";
+        btnDel.onclick = () => removerJogador(item.vaga, item.nome);
+        row.appendChild(btnDel);
+      }
+
+      playersContainer.appendChild(row);
+    });
+
+    counterEl.textContent = `${confirmados} / 20`;
+    const lotado = confirmados >= 20;
+    playerNameInput.disabled = lotado || enviando;
+    submitBtn.disabled = lotado || enviando;
+    playerNameInput.placeholder = lotado ? "Lista completa (20/20)" : "Digite seu nome completo ou apelido";
+  }
+
+  async function carregarLista(silencioso = false) {
+    if (!silencioso) setStatus("Atualizando...", true);
+
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      if (data.ok) {
+        renderLista(data.jogadores);
+        setStatus("Ao vivo", false);
+      }
+    } catch (e) {
+      setStatus("Reconectando...", true);
+    }
+  }
+
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nome = playerNameInput.value.trim();
+    if (!nome || enviando) return;
+
+    enviando = true;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "ENVIANDO...";
+    setStatus("Salvando...", true);
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "add", nome })
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        playerNameInput.value = "";
+        renderLista(data.jogadores);
+        showFeedback(`✅ ${nome} confirmado na lista!`);
+      } else {
+        showFeedback(data.error || "Não foi possível confirmar.", true);
+      }
+    } catch (err) {
+      showFeedback("Erro de conexão. Tente novamente.", true);
+    } finally {
+      enviando = false;
+      submitBtn.textContent = "ENVIAR";
+      setStatus("Ao vivo", false);
+      carregarLista(true);
+    }
+  });
+
+  async function removerJogador(vaga, nome) {
+    if (!confirm(`Deseja liberar a vaga #${vaga} (${nome})?`)) return;
+    setStatus("Atualizando...", true);
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "remove", vaga })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        renderLista(data.jogadores);
+        showFeedback(`Vaga #${vaga} liberada.`);
+      }
+    } catch (err) {
+      showFeedback("Erro ao liberar vaga.", true);
+    } finally {
+      setStatus("Ao vivo", false);
+    }
+  }
+
+  carregarLista();
+  setInterval(() => {
+    if (!enviando) carregarLista(true);
+  }, 5000);
+
+  const button = document.getElementById("rulesButton");
+  const rules = document.getElementById("rules");
+  button.addEventListener("click", () => {
+    const open = rules.classList.toggle("open");
+    button.setAttribute("aria-expanded", String(open));
+    button.textContent = open ? "⚽ OCULTAR REGRAS ▲" : "⚽ VER REGRAS DO RACHA ▼";
+  });
+</script>
+</body>
+</html>
