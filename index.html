@@ -75,6 +75,11 @@
   .week span { display:block; text-align:center; padding:11px 0; border-radius:10px; background:#26382c; border:1px solid #3c5443; color:var(--muted); font-size:13px; cursor:pointer; }
   .week input:checked + span { background:var(--green); border-color:var(--green); color:#142016; }
   .week input:focus-visible + span, a:focus-visible, button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+  .posicao { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+  .posicao input { position:absolute; opacity:0; }
+  .posicao span { display:block; text-align:center; padding:12px 0; border-radius:12px; background:#26382c; border:1px solid #3c5443; color:var(--muted); font-weight:bold; cursor:pointer; }
+  .posicao input:checked + span { background:#30483a; border-color:var(--green); color:#fff; }
+  .posicao input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
   .footer { text-align:center; color:var(--muted); font-size:13px; padding:8px; }
   @media (max-width:460px) { .players { grid-template-columns:1fr; } h1 { font-size:24px; } .signup-form { flex-direction:column; } .signup-form button { width:100%; } }
 </style>
@@ -95,7 +100,7 @@
     <h2>🚨 CONFIRMAÇÃO DE PRESENÇA</h2>
     <div class="notice">
       <p><b>Racha exclusivo para integrantes do grupo.</b></p>
-      <p>Para confirmar, coloque seu próprio nome abaixo e clique em <b>ENVIAR</b>. Não coloque nomes de terceiros nem convide pessoas de fora.</p>
+      <p>Para confirmar, escolha <b>Linha</b> ou <b>Goleiro</b>, coloque seu próprio nome abaixo e clique em <b>ENVIAR</b>. Não coloque nomes de terceiros nem convide pessoas de fora.</p>
       <p>Passou de 20, o nome entra na <b>lista de espera</b> e sobe sozinho quando alguém desistir.</p>
       <p>Se desistir, toque no ✕ do seu nome, no mesmo celular em que confirmou, e avise no grupo. Se não completar 20 jogadores, serão abertas vagas para pessoas de fora.</p>
     </div>
@@ -110,6 +115,10 @@
       </div>
     </div>
 
+    <div class="posicao" id="posicao" role="radiogroup" aria-label="Posição" hidden>
+      <label><input type="radio" name="posicao" value="linha" checked><span>⚽ Linha</span></label>
+      <label><input type="radio" name="posicao" value="goleiro"><span>🧤 Goleiro</span></label>
+    </div>
     <form class="signup-form" id="signupForm">
       <input type="text" id="playerName" placeholder="Digite seu nome completo ou apelido" maxlength="35" required autocomplete="off">
       <button type="submit" id="submitBtn">ENVIAR</button>
@@ -117,7 +126,7 @@
     <div class="feedback" id="feedback" role="status"></div>
 
     <div id="goleirosBox" hidden>
-      <h3 class="sub" style="margin-top:0">🧤 GOLEIROS FIXOS</h3>
+      <h3 class="sub" style="margin-top:0">🧤 GOLEIROS <span id="contaGoleiros"></span></h3>
       <div class="players" id="goleiros"></div>
       <h3 class="sub">⚽ JOGADORES DE LINHA</h3>
     </div>
@@ -201,10 +210,6 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGhxSl7PAbP2etS07aPEZ8jrybrQl4eCzD86bg-diAn1b640IFWCrTSSE4M9ccE6Kt/exec";
   const VAGAS = 20;
 
-  // GOLEIROS FIXOS: escreva os nomes entre aspas, separados por vírgula.
-  // Exemplo: const GOLEIROS = ["Nome 1", "Nome 2"];
-  const GOLEIROS = [];
-
   const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
   const $ = id => document.getElementById(id);
@@ -240,10 +245,6 @@
     f.timer = setTimeout(() => { f.textContent = ""; }, 6000);
   }
 
-  /* ---------- Goleiros fixos ---------- */
-  $("goleiros").replaceChildren(...GOLEIROS.map(nome => linha("🧤", nome)));
-  $("goleirosBox").hidden = !GOLEIROS.length;
-
   /* ---------- Datas ---------- */
   const comoData = iso => new Date(iso + "T12:00:00Z");
   const curta = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
@@ -260,6 +261,16 @@
   }
 
   /* ---------- Tela ---------- */
+  const ehGoleiro = () => !$("posicao").hidden && document.querySelector("[name=posicao]:checked").value === "goleiro";
+  function renderEnvio() {
+    const cheia = !!estado && estado.jogadores.every(j => j.nome);
+    const gol = ehGoleiro();
+    const golCheio = gol && estado.goleiros.length >= estado.vagasGoleiro;
+    $("playerName").placeholder = golCheio ? "Vagas de goleiro preenchidas" : gol ? "Nome do goleiro" : cheia ? "Lista cheia: entre na espera" : "Digite seu nome completo ou apelido";
+    if (!ocupado) $("submitBtn").textContent = gol ? "ENTRAR COMO GOLEIRO" : cheia ? "ENTRAR NA ESPERA" : "ENVIAR";
+  }
+  $("posicao").addEventListener("change", renderEnvio);
+
   function linha(numero, nome, id) {
     const row = el("div", "player" + (nome ? " filled" : ""));
     const left = el("div", "player-left");
@@ -285,11 +296,19 @@
     $("espera").replaceChildren(...espera.map(j => linha(j.posicao, j.nome, j.id)));
     $("esperaBox").hidden = !espera.length;
     $("counter").textContent = n + " / " + VAGAS + (espera.length ? " + " + espera.length : "");
-    $("copiarLista").hidden = !n;
 
-    const cheia = n >= VAGAS;
-    $("playerName").placeholder = cheia ? "Lista cheia: entre na espera" : "Digite seu nome completo ou apelido";
-    if (!ocupado) $("submitBtn").textContent = cheia ? "ENTRAR NA ESPERA" : "ENVIAR";
+    const gols = d.goleiros;   // não existe enquanto o Apps Script antigo estiver no ar
+    $("posicao").hidden = $("goleirosBox").hidden = !gols;
+    if (gols) {
+      const total = Math.max(d.vagasGoleiro, gols.length);
+      $("goleiros").replaceChildren(...Array.from({ length: total }, (_, i) => {
+        const g = gols[i] || {};
+        return linha("🧤", g.nome, g.id);
+      }));
+      $("contaGoleiros").textContent = gols.length + " / " + d.vagasGoleiro;
+    }
+    $("copiarLista").hidden = !n && !(gols && gols.length);
+    renderEnvio();
 
     const novo = !!d.jogo;   // falso enquanto o Apps Script antigo estiver no ar
     $("adminBox").hidden = !novo;
@@ -407,11 +426,14 @@
     e.preventDefault();
     const nome = $("playerName").value.trim();
     if (!nome) return;
-    const d = await enviar({ action: "add", nome });
+    const gol = ehGoleiro();
+    const d = await enviar({ action: "add", nome, posicao: gol ? "goleiro" : "linha" });
     if (!d) return;
     $("playerName").value = "";
     const pos = d.novo && d.novo.espera;
-    aviso(pos ? "⏳ " + nome + " entrou na espera, posição " + pos + "." : "✅ " + nome + " confirmado na lista!");
+    if (gol) document.querySelector("[name=posicao][value=linha]").checked = true;
+    renderEnvio();
+    aviso(gol ? "🧤 " + nome + " confirmado como goleiro!" : pos ? "⏳ " + nome + " entrou na espera, posição " + pos + "." : "✅ " + nome + " confirmado na lista!");
   });
 
   async function remover(id, nome) {
@@ -475,7 +497,7 @@
     if (await enviar({ action: "undraw", senha }, "adminFeedback")) aviso("Sorteio apagado.", false, "adminFeedback");
   });
   $("limpar").addEventListener("click", async () => {
-    if (!confirm("Apagar TODOS os nomes, a espera e o sorteio? Não dá para desfazer.")) return;
+    if (!confirm("Apagar TODOS os nomes, os goleiros, a espera e o sorteio? Não dá para desfazer.")) return;
     if (await enviar({ action: "clear", senha }, "adminFeedback")) aviso("Lista limpa.", false, "adminFeedback");
   });
 
@@ -494,7 +516,8 @@
   $("copiarLista").addEventListener("click", e => {
     const espera = estado.espera || [];
     let t = "⚽ *RACHA REAL MADRUGA*\n" + cabecalho();
-    if (GOLEIROS.length) t += "🧤 *Goleiros*\n" + GOLEIROS.map(n => "• " + n).join("\n") + "\n\n⚽ *Linha*\n";
+    const gols = estado.goleiros || [];
+    if (gols.length) t += "🧤 *Goleiros*\n" + gols.map(g => "• " + g.nome).join("\n") + "\n\n⚽ *Linha*\n";
     t += estado.jogadores.filter(j => j.nome).map(j => j.vaga + ". " + j.nome).join("\n");
     if (espera.length) t += "\n\n⏳ *Espera*\n" + espera.map(j => j.posicao + ". " + j.nome).join("\n");
     copiar(t + "\n\nConfirme aqui: " + location.href.split(/[?#]/)[0], e.currentTarget);
