@@ -116,6 +116,11 @@
     </form>
     <div class="feedback" id="feedback" role="status"></div>
 
+    <div id="goleirosBox" hidden>
+      <h3 class="sub" style="margin-top:0">🧤 GOLEIROS FIXOS</h3>
+      <div class="players" id="goleiros"></div>
+      <h3 class="sub">⚽ JOGADORES DE LINHA</h3>
+    </div>
     <div class="players" id="players"></div>
     <div id="esperaBox" hidden>
       <h3 class="sub">⏳ LISTA DE ESPERA</h3>
@@ -195,6 +200,11 @@
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGhxSl7PAbP2etS07aPEZ8jrybrQl4eCzD86bg-diAn1b640IFWCrTSSE4M9ccE6Kt/exec";
   const VAGAS = 20;
+
+  // GOLEIROS FIXOS: escreva os nomes entre aspas, separados por vírgula.
+  // Exemplo: const GOLEIROS = ["Nome 1", "Nome 2"];
+  const GOLEIROS = [];
+
   const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
   const $ = id => document.getElementById(id);
@@ -230,6 +240,10 @@
     f.timer = setTimeout(() => { f.textContent = ""; }, 6000);
   }
 
+  /* ---------- Goleiros fixos ---------- */
+  $("goleiros").replaceChildren(...GOLEIROS.map(nome => linha("🧤", nome)));
+  $("goleirosBox").hidden = !GOLEIROS.length;
+
   /* ---------- Datas ---------- */
   const comoData = iso => new Date(iso + "T12:00:00Z");
   const curta = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
@@ -249,7 +263,7 @@
   function linha(numero, nome, id) {
     const row = el("div", "player" + (nome ? " filled" : ""));
     const left = el("div", "player-left");
-    left.append(el("span", "number", numero + "."), el("span", nome ? "player-name" : "player-empty", nome || "Vaga disponível"));
+    left.append(el("span", "number", typeof numero === "number" || /^\d+$/.test(numero) ? numero + "." : numero), el("span", nome ? "player-name" : "player-empty", nome || "Vaga disponível"));
     row.append(left);
     if (nome && id && meus[id]) row.classList.add("mine");
     if (nome && id && (meus[id] || senha)) {
@@ -480,6 +494,7 @@
   $("copiarLista").addEventListener("click", e => {
     const espera = estado.espera || [];
     let t = "⚽ *RACHA REAL MADRUGA*\n" + cabecalho();
+    if (GOLEIROS.length) t += "🧤 *Goleiros*\n" + GOLEIROS.map(n => "• " + n).join("\n") + "\n\n⚽ *Linha*\n";
     t += estado.jogadores.filter(j => j.nome).map(j => j.vaga + ". " + j.nome).join("\n");
     if (espera.length) t += "\n\n⏳ *Espera*\n" + espera.map(j => j.posicao + ". " + j.nome).join("\n");
     copiar(t + "\n\nConfirme aqui: " + location.href.split(/[?#]/)[0], e.currentTarget);
