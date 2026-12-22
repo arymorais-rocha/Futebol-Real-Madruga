@@ -20,15 +20,12 @@
   h2 { font-size:18px; margin:0; color:var(--green); }
   .status-bar { display:flex; align-items:center; gap:8px; font-size:13px; flex-wrap:wrap; }
   .badge-count { background:#26382c; border:1px solid #35483a; padding:4px 10px; border-radius:999px; font-weight:bold; color:#fff; }
-  .clear-all-btn { background:transparent; border:1px solid #5c3737; color:#ff9494; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:bold; width:auto; cursor:pointer; }
-  .clear-all-btn:hover:not(:disabled) { background:#3b2121; color:#ffb8b8; filter:none; }
-  .clear-all-btn:disabled { opacity:0.4; cursor:not-allowed; }
   .live-dot { display:inline-flex; align-items:center; gap:5px; color:var(--green); font-weight:bold; font-size:12px; }
   .live-dot::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 8px var(--green); }
   .live-dot.syncing { color:#ffd166; }
   .live-dot.syncing::before { background:#ffd166; box-shadow:0 0 8px #ffd166; }
   .signup-form { display:flex; gap:8px; margin-bottom:14px; }
-  .signup-form input { flex:1; min-width:0; background:#26382c; border:1px solid #3c5443; border-radius:12px; padding:12px 14px; color:#fff; font-size:15px; outline:none; }
+  .signup-form input { flex:1; min-width:0; background:#26382c; border:1px solid #3c5443; border-radius:12px; padding:12px 14px; color:#fff; font-size:16px; outline:none; }
   .signup-form input:focus { border-color:var(--green); }
   .signup-form button { width:auto; padding:12px 20px; white-space:nowrap; }
   .feedback { font-size:13px; margin:-6px 0 12px; min-height:18px; color:var(--green); }
@@ -50,6 +47,34 @@
   .rules h3 { margin:12px 0 4px; color:var(--green); font-size:15px; }
   .rules h3:first-child { margin-top:0; }
   .rules p { margin:4px 0; font-size:14px; }
+  [hidden] { display:none !important; }
+  a.detail { display:block; color:inherit; text-decoration:none; border:1px solid #4d7a4a; }
+  a.detail:active { background:#30483a; }
+  .detail small { display:block; margin-top:4px; color:var(--green); font-size:12px; font-weight:bold; }
+  .player.mine { border-color:var(--green); }
+  .remove-btn { min-width:32px; min-height:32px; }
+  .sub { margin:18px 0 8px; font-size:15px; color:#ffd166; }
+  .waiting .number { color:#ffd166; }
+  .hint { color:var(--muted); font-size:13px; line-height:1.45; margin:6px 0 0; }
+  .ghost { background:transparent; border:1px solid #4d7a4a; color:var(--green); font-size:14px; padding:12px; margin-top:12px; }
+  .ghost.danger { border-color:#5c3737; color:#ff9494; }
+  .teams { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  .team { background:#26382c; border-radius:12px; padding:12px; min-width:0; }
+  .team h3 { margin:0 0 6px; font-size:15px; color:var(--green); }
+  .team ol { margin:0; padding-left:20px; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+  .warn { color:#ffd166; font-size:13px; line-height:1.45; }
+  .admin label, .admin legend { display:block; margin:14px 0 6px; font-size:13px; font-weight:bold; color:var(--muted); padding:0; }
+  .admin fieldset { border:0; padding:0; margin:0; }
+  .admin input:not([type=checkbox]), .admin select { width:100%; background:#26382c; border:1px solid #3c5443; border-radius:12px; padding:12px 14px; color:#fff; font:inherit; font-size:16px; min-width:0; }
+  .admin .primary { margin-top:14px; }
+  .admin h3 { margin:24px 0 0; font-size:15px; color:var(--green); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .week label { margin:0; }
+  .week input { position:absolute; opacity:0; }
+  .week span { display:block; text-align:center; padding:11px 0; border-radius:10px; background:#26382c; border:1px solid #3c5443; color:var(--muted); font-size:13px; cursor:pointer; }
+  .week input:checked + span { background:var(--green); border-color:var(--green); color:#142016; }
+  .week input:focus-visible + span, a:focus-visible, button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
   .footer { text-align:center; color:var(--muted); font-size:13px; padding:8px; }
   @media (max-width:460px) { .players { grid-template-columns:1fr; } h1 { font-size:24px; } .signup-form { flex-direction:column; } .signup-form button { width:100%; } }
 </style>
@@ -57,11 +82,11 @@
 <body>
 <main>
   <section class="card">
-    <h1>⚽🔥 HOJE TEM RACHA! 🔥⚽</h1>
+    <h1 id="titulo">⚽🔥 RACHA REAL MADRUGA 🔥⚽</h1>
     <div class="details">
-      <div class="detail"><strong>📅 DIA</strong>Hoje</div>
-      <div class="detail"><strong>⏰ HORÁRIO</strong>21h50</div>
-      <div class="detail"><strong>🏟️ LOCAL</strong>Society - Atalaia</div>
+      <div class="detail"><strong>📅 DIA</strong><span id="dia">...</span></div>
+      <div class="detail"><strong>⏰ HORÁRIO</strong><span id="horario">21h50</span></div>
+      <a class="detail" id="mapa" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Society%20Atalaia%20Rio%20Verde%20GO"><strong>🏟️ LOCAL</strong><span id="local">Society - Atalaia</span><small>📍 Abrir no mapa</small></a>
       <div class="detail"><strong>💰 VALOR</strong>Galera do grupo não paga</div>
     </div>
   </section>
@@ -71,7 +96,8 @@
     <div class="notice">
       <p><b>Racha exclusivo para integrantes do grupo.</b></p>
       <p>Para confirmar, coloque seu próprio nome abaixo e clique em <b>ENVIAR</b>. Não coloque nomes de terceiros nem convide pessoas de fora.</p>
-      <p>Se desistir, libere sua vaga e avise no grupo. Se não completar 20 jogadores, serão abertas vagas para pessoas de fora.</p>
+      <p>Passou de 20, o nome entra na <b>lista de espera</b> e sobe sozinho quando alguém desistir.</p>
+      <p>Se desistir, toque no ✕ do seu nome, no mesmo celular em que confirmou, e avise no grupo. Se não completar 20 jogadores, serão abertas vagas para pessoas de fora.</p>
     </div>
   </section>
 
@@ -81,7 +107,6 @@
       <div class="status-bar">
         <span class="live-dot" id="liveStatus">Ao vivo</span>
         <span class="badge-count" id="counter">0 / 20</span>
-        <button type="button" class="clear-all-btn" id="clearAllBtn" title="Limpar todos os nomes para o próximo jogo">Limpar todos</button>
       </div>
     </div>
 
@@ -89,10 +114,23 @@
       <input type="text" id="playerName" placeholder="Digite seu nome completo ou apelido" maxlength="35" required autocomplete="off">
       <button type="submit" id="submitBtn">ENVIAR</button>
     </form>
-    <div class="feedback" id="feedback"></div>
+    <div class="feedback" id="feedback" role="status"></div>
 
     <div class="players" id="players"></div>
+    <div id="esperaBox" hidden>
+      <h3 class="sub">⏳ LISTA DE ESPERA</h3>
+      <div class="players waiting" id="espera"></div>
+    </div>
+    <button type="button" class="ghost" id="copiarLista">Copiar lista para o WhatsApp</button>
     <p class="footer">Sincronizado automaticamente com a planilha do grupo.</p>
+  </section>
+
+  <section class="card" id="sorteioBox" hidden>
+    <h2>🎲 TIMES SORTEADOS</h2>
+    <p class="hint" id="sorteioQuando"></p>
+    <p class="warn" id="sorteioAviso" hidden>A lista mudou depois deste sorteio. O organizador precisa sortear de novo.</p>
+    <div class="teams" id="times"></div>
+    <button type="button" class="ghost" id="copiarTimes">Copiar times para o WhatsApp</button>
   </section>
 
   <section class="card">
@@ -112,205 +150,354 @@
       <p>Respeito, bom senso, jogo limpo e diversão!</p>
     </div>
   </section>
+  <section class="card admin" id="adminBox" hidden>
+    <button type="button" class="ghost" id="adminAbrir" style="margin-top:0">🔒 Área do organizador</button>
+    <form id="loginForm" hidden>
+      <label for="senha">Senha do organizador</label>
+      <input type="password" id="senha" autocomplete="current-password" required>
+      <button type="submit" class="primary">ENTRAR</button>
+    </form>
+    <div id="painel" hidden>
+      <h2>⚙️ ORGANIZADOR</h2>
+      <p class="hint">Aqui o ✕ aparece em todos os nomes da lista.</p>
+
+      <h3>🎲 Sorteio</h3>
+      <label for="nTimes">Quantos times?</label>
+      <select id="nTimes"></select>
+      <button type="button" class="primary" id="sortear">SORTEAR TIMES</button>
+      <button type="button" class="ghost danger" id="apagarSorteio" hidden>Apagar sorteio</button>
+
+      <form id="configForm">
+        <h3>📅 Jogo</h3>
+        <fieldset><legend>Dias fixos do racha</legend><div class="week" id="semana"></div></fieldset>
+        <div class="two">
+          <div><label for="cData">Próximo jogo</label><input type="date" id="cData" required></div>
+          <div><label for="cHora">Horário</label><input type="time" id="cHora" required></div>
+        </div>
+        <p class="hint">Para um jogo fora do dia fixo, mude só a data. Os nomes da lista continuam.</p>
+        <label for="cLocal">Nome do local</label>
+        <input type="text" id="cLocal" maxlength="60" required>
+        <label for="cMapa">Link do Google Maps</label>
+        <input type="url" id="cMapa" required>
+        <p class="hint">No Google Maps, abra o campo, toque em Compartilhar, copie o link e cole aqui.</p>
+        <button type="submit" class="primary">SALVAR JOGO</button>
+      </form>
+
+      <h3>🧹 Lista</h3>
+      <button type="button" class="ghost danger" id="limpar">Limpar todos os nomes</button>
+      <button type="button" class="ghost" id="sair">Sair da área do organizador</button>
+    </div>
+    <div class="feedback" id="adminFeedback" role="status" style="margin:12px 0 0"></div>
+  </section>
   <div class="footer">🔥 BOM JOGO, GALERA! ⚽</div>
 </main>
 
 <script>
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGhxSl7PAbP2etS07aPEZ8jrybrQl4eCzD86bg-diAn1b640IFWCrTSSE4M9ccE6Kt/exec";
+  const VAGAS = 20;
+  const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
-  const playersContainer = document.getElementById("players");
-  const signupForm = document.getElementById("signupForm");
-  const playerNameInput = document.getElementById("playerName");
-  const submitBtn = document.getElementById("submitBtn");
-  const clearAllBtn = document.getElementById("clearAllBtn");
-  const counterEl = document.getElementById("counter");
-  const feedbackEl = document.getElementById("feedback");
-  const liveStatusEl = document.getElementById("liveStatus");
+  const $ = id => document.getElementById(id);
+  let estado = null;
+  let ocupado = false;
+  let versao = 0;          // descarta respostas antigas que chegam atrasadas
+  let senha = "";
+  let meus = {};           // nomes confirmados neste celular: { id: comprovante }
 
-  let enviando = false;
-
-  function setStatus(texto, sincronizando = false) {
-    liveStatusEl.textContent = texto;
-    liveStatusEl.classList.toggle("syncing", sincronizando);
+  try { meus = JSON.parse(localStorage.getItem("racha-meus")) || {}; } catch (e) {}
+  try { senha = sessionStorage.getItem("racha-senha") || ""; } catch (e) {}
+  function guardar() { try { localStorage.setItem("racha-meus", JSON.stringify(meus)); } catch (e) {} }
+  function guardarSenha(s) {
+    senha = s;
+    try { s ? sessionStorage.setItem("racha-senha", s) : sessionStorage.removeItem("racha-senha"); } catch (e) {}
   }
 
-  function showFeedback(msg, isError = false) {
-    feedbackEl.textContent = msg;
-    feedbackEl.classList.toggle("error", isError);
-    if (msg) {
-      setTimeout(() => {
-        if (feedbackEl.textContent === msg) feedbackEl.textContent = "";
-      }, 4500);
+  function el(tag, classe, texto) {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    return n;
+  }
+  function setStatus(texto, sincronizando) {
+    $("liveStatus").textContent = texto;
+    $("liveStatus").classList.toggle("syncing", !!sincronizando);
+  }
+  function aviso(msg, erro, onde) {
+    const f = $(onde || "feedback");
+    f.textContent = msg;
+    f.classList.toggle("error", !!erro);
+    clearTimeout(f.timer);
+    f.timer = setTimeout(() => { f.textContent = ""; }, 6000);
+  }
+
+  /* ---------- Datas ---------- */
+  const comoData = iso => new Date(iso + "T12:00:00Z");
+  const curta = iso => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  const diaSemana = iso => DIAS[comoData(iso).getUTCDay()];
+  const hora = h => h.replace(":", "h");
+  function diaTexto(iso) {
+    const nome = diaSemana(iso);
+    return nome[0].toUpperCase() + nome.slice(1) + ", " + curta(iso);
+  }
+  function proxima(dias, desde) {
+    const d = comoData(desde);
+    for (let i = 0; i < 7 && !dias.includes(d.getUTCDay()); i++) d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  /* ---------- Tela ---------- */
+  function linha(numero, nome, id) {
+    const row = el("div", "player" + (nome ? " filled" : ""));
+    const left = el("div", "player-left");
+    left.append(el("span", "number", numero + "."), el("span", nome ? "player-name" : "player-empty", nome || "Vaga disponível"));
+    row.append(left);
+    if (nome && id && meus[id]) row.classList.add("mine");
+    if (nome && id && (meus[id] || senha)) {
+      const b = el("button", "remove-btn", "✕");
+      b.type = "button";
+      b.title = "Tirar " + nome + " da lista";
+      b.setAttribute("aria-label", b.title);
+      b.onclick = () => remover(id, nome);
+      row.append(b);
+    }
+    return row;
+  }
+
+  function render(d) {
+    estado = d;
+    const espera = d.espera || [];
+    const n = d.jogadores.filter(j => j.nome).length;
+    $("players").replaceChildren(...d.jogadores.map(j => linha(j.vaga, j.nome, j.id)));
+    $("espera").replaceChildren(...espera.map(j => linha(j.posicao, j.nome, j.id)));
+    $("esperaBox").hidden = !espera.length;
+    $("counter").textContent = n + " / " + VAGAS + (espera.length ? " + " + espera.length : "");
+    $("copiarLista").hidden = !n;
+
+    const cheia = n >= VAGAS;
+    $("playerName").placeholder = cheia ? "Lista cheia: entre na espera" : "Digite seu nome completo ou apelido";
+    if (!ocupado) $("submitBtn").textContent = cheia ? "ENTRAR NA ESPERA" : "ENVIAR";
+
+    const novo = !!d.jogo;   // falso enquanto o Apps Script antigo estiver no ar
+    $("adminBox").hidden = !novo;
+    if (novo) {
+      const g = d.jogo;
+      const ehHoje = g.data === d.hoje;
+      $("titulo").textContent = ehHoje ? "⚽🔥 HOJE TEM RACHA! 🔥⚽" : "⚽🔥 " + diaSemana(g.data).toUpperCase() + " TEM RACHA! 🔥⚽";
+      $("dia").textContent = ehHoje ? "Hoje, " + curta(g.data) : diaTexto(g.data);
+      $("horario").textContent = hora(g.horario);
+      $("local").textContent = g.local;
+      if (/^https:\/\//.test(g.mapa)) $("mapa").href = g.mapa;
+    } else {
+      $("dia").textContent = "Terça e quinta";
+    }
+
+    const s = d.sorteio;
+    $("sorteioBox").hidden = !s;
+    $("apagarSorteio").hidden = !s;
+    if (s) {
+      $("sorteioQuando").textContent = "Sorteio feito em " + s.quando;
+      $("sorteioAviso").hidden = !s.desatualizado;
+      $("times").replaceChildren(...s.times.map((t, i) => {
+        const box = el("div", "team");
+        const ol = el("ol");
+        ol.append(...t.map(nome => el("li", "", nome)));
+        box.append(el("h3", "", "Time " + (i + 1)), ol);
+        return box;
+      }));
+    }
+    renderTimesOpcoes(n);
+    renderAdmin();
+  }
+
+  function renderTimesOpcoes(n) {
+    const sel = $("nTimes");
+    if (sel.dataset.n === String(n)) return;
+    const antes = sel.dataset.mexeu ? sel.value : "";
+    sel.dataset.n = n;
+    sel.replaceChildren(...[2, 3, 4, 5].map(t => {
+      const min = Math.floor(n / t), max = Math.ceil(n / t);
+      const o = el("option", "", t + " times (" + (min === max ? min : min + " ou " + max) + " por time)");
+      o.value = t;
+      o.disabled = n < t * 2;
+      return o;
+    }));
+    sel.value = antes || String(Math.min(5, Math.max(2, Math.round(n / 5))));
+  }
+
+  function renderAdmin() {
+    $("painel").hidden = !senha;
+    $("adminAbrir").hidden = !!senha;
+    if (senha) $("loginForm").hidden = true;
+  }
+
+  function preencherConfig() {
+    const g = estado.jogo;
+    $("semana").querySelectorAll("input").forEach(i => { i.checked = g.dias.includes(+i.value); });
+    $("cData").value = g.data;
+    $("cData").min = estado.hoje;
+    $("cHora").value = g.horario;
+    $("cLocal").value = g.local;
+    $("cMapa").value = g.mapa;
+  }
+
+  /* ---------- Conversa com a planilha ---------- */
+  async function carregar() {
+    if (ocupado || document.hidden) return;
+    const v = versao;
+    try {
+      const d = await (await fetch(SCRIPT_URL)).json();
+      if (v !== versao) return;
+      if (!d.ok) throw new Error(d.error);
+      const primeira = !estado;
+      render(d);
+      if (primeira && senha && d.jogo) preencherConfig();
+      setStatus("Ao vivo");
+    } catch (e) {
+      if (v === versao) setStatus("Reconectando...", true);
     }
   }
 
-  function renderLista(jogadores) {
-    playersContainer.innerHTML = "";
-    let confirmados = 0;
-
-    jogadores.forEach(item => {
-      const temNome = Boolean(item.nome);
-      if (temNome) confirmados++;
-
-      const row = document.createElement("div");
-      row.className = "player" + (temNome ? " filled" : "");
-
-      const left = document.createElement("div");
-      left.className = "player-left";
-
-      const num = document.createElement("span");
-      num.className = "number";
-      num.textContent = item.vaga + ".";
-
-      const spanNome = document.createElement("span");
-      if (temNome) {
-        spanNome.className = "player-name";
-        spanNome.textContent = item.nome;
-      } else {
-        spanNome.className = "player-empty";
-        spanNome.textContent = "Vaga disponível";
-      }
-
-      left.append(num, spanNome);
-      row.appendChild(left);
-
-      if (temNome) {
-        const btnDel = document.createElement("button");
-        btnDel.type = "button";
-        btnDel.className = "remove-btn";
-        btnDel.title = "Liberar vaga";
-        btnDel.textContent = "✕";
-        btnDel.onclick = () => removerJogador(item.vaga, item.nome);
-        row.appendChild(btnDel);
-      }
-
-      playersContainer.appendChild(row);
-    });
-
-    counterEl.textContent = `${confirmados} / 20`;
-    clearAllBtn.disabled = confirmados === 0 || enviando;
-    const lotado = confirmados >= 20;
-    playerNameInput.disabled = lotado || enviando;
-    submitBtn.disabled = lotado || enviando;
-    playerNameInput.placeholder = lotado ? "Lista completa (20/20)" : "Digite seu nome completo ou apelido";
-  }
-
-  async function carregarLista(silencioso = false) {
-    if (!silencioso) setStatus("Atualizando...", true);
-
+  async function enviar(dados, onde) {
+    if (ocupado) return null;
+    ocupado = true;
+    versao++;
+    document.querySelectorAll("button:not(#rulesButton)").forEach(b => { b.disabled = true; });
+    setStatus("Salvando...", true);
+    let d = null;
     try {
-      const res = await fetch(SCRIPT_URL);
-      const data = await res.json();
-      if (data.ok) {
-        renderLista(data.jogadores);
-        setStatus("Ao vivo", false);
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(dados)
+      });
+      d = await res.json();
+      if (!d.ok) {
+        if (d.senhaErrada) guardarSenha("");
+        aviso(d.error || "Não foi possível salvar.", true, onde);
+        d = null;
       }
     } catch (e) {
-      setStatus("Reconectando...", true);
+      d = null;
+      aviso("Erro de conexão. Confira a lista antes de tentar de novo.", true, onde);
     }
+    ocupado = false;
+    versao++;
+    document.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    setStatus("Ao vivo");
+    if (d && d.novo) { meus[d.novo.id] = d.novo.token; guardar(); }
+    if (d) render(d); else { renderAdmin(); carregar(); }
+    return d;
   }
 
-  signupForm.addEventListener("submit", async (e) => {
+  $("signupForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const nome = playerNameInput.value.trim();
-    if (!nome || enviando) return;
-
-    enviando = true;
-    submitBtn.disabled = true;
-    clearAllBtn.disabled = true;
-    submitBtn.textContent = "ENVIANDO...";
-    setStatus("Salvando...", true);
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "add", nome })
-      });
-      const data = await res.json();
-
-      if (data.ok) {
-        playerNameInput.value = "";
-        renderLista(data.jogadores);
-        showFeedback(`✅ ${nome} confirmado na lista!`);
-      } else {
-        showFeedback(data.error || "Não foi possível confirmar.", true);
-      }
-    } catch (err) {
-      showFeedback("Erro de conexão. Tente novamente.", true);
-    } finally {
-      enviando = false;
-      submitBtn.textContent = "ENVIAR";
-      setStatus("Ao vivo", false);
-      carregarLista(true);
-    }
+    const nome = $("playerName").value.trim();
+    if (!nome) return;
+    const d = await enviar({ action: "add", nome });
+    if (!d) return;
+    $("playerName").value = "";
+    const pos = d.novo && d.novo.espera;
+    aviso(pos ? "⏳ " + nome + " entrou na espera, posição " + pos + "." : "✅ " + nome + " confirmado na lista!");
   });
 
-  clearAllBtn.addEventListener("click", async () => {
-    if (enviando) return;
-    if (!confirm("Deseja limpar todos os nomes da lista para o próximo jogo?")) return;
-
-    enviando = true;
-    clearAllBtn.disabled = true;
-    submitBtn.disabled = true;
-    setStatus("Limpando...", true);
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "clear" })
-      });
-      const data = await res.json();
-
-      if (data.ok) {
-        renderLista(data.jogadores);
-        showFeedback("Lista limpa para o próximo jogo!");
-      } else {
-        showFeedback(data.error || "Não foi possível limpar a lista.", true);
-      }
-    } catch (err) {
-      showFeedback("Erro de conexão. Tente novamente.", true);
-    } finally {
-      enviando = false;
-      setStatus("Ao vivo", false);
-      carregarLista(true);
-    }
-  });
-
-  async function removerJogador(vaga, nome) {
-    if (!confirm(`Deseja liberar a vaga #${vaga} (${nome})?`)) return;
-    setStatus("Atualizando...", true);
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "remove", vaga })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        renderLista(data.jogadores);
-        showFeedback(`Vaga #${vaga} liberada.`);
-      }
-    } catch (err) {
-      showFeedback("Erro ao liberar vaga.", true);
-    } finally {
-      setStatus("Ao vivo", false);
-    }
+  async function remover(id, nome) {
+    if (!confirm("Tirar " + nome + " da lista?")) return;
+    const dados = { action: "remove", id };
+    if (meus[id]) dados.token = meus[id]; else dados.senha = senha;
+    const d = await enviar(dados);
+    if (!d) return;
+    delete meus[id];
+    guardar();
+    aviso(nome + " saiu da lista." + (d.promovido ? " " + d.promovido + " subiu da espera!" : ""));
   }
 
-  carregarLista();
-  setInterval(() => {
-    if (!enviando) carregarLista(true);
-  }, 5000);
+  /* ---------- Organizador ---------- */
+  DIAS.forEach((nome, i) => {
+    const l = el("label"), c = el("input");
+    c.type = "checkbox";
+    c.value = i;
+    c.setAttribute("aria-label", nome);
+    l.append(c, el("span", "", nome.slice(0, 3)));
+    $("semana").append(l);
+  });
+  const diasMarcados = () => [...$("semana").querySelectorAll("input:checked")].map(i => +i.value);
+  $("semana").addEventListener("change", () => {
+    const dias = diasMarcados();
+    if (dias.length) $("cData").value = proxima(dias, estado.hoje);
+  });
+  $("nTimes").addEventListener("change", () => { $("nTimes").dataset.mexeu = "1"; });
 
-  const button = document.getElementById("rulesButton");
-  const rules = document.getElementById("rules");
-  button.addEventListener("click", () => {
-    const open = rules.classList.toggle("open");
-    button.setAttribute("aria-expanded", String(open));
-    button.textContent = open ? "⚽ OCULTAR REGRAS ▲" : "⚽ VER REGRAS DO RACHA ▼";
+  $("adminAbrir").addEventListener("click", () => {
+    $("loginForm").hidden = !$("loginForm").hidden;
+    if (!$("loginForm").hidden) $("senha").focus();
+  });
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const s = $("senha").value;
+    const d = await enviar({ action: "login", senha: s }, "adminFeedback");
+    if (!d) return;
+    $("senha").value = "";
+    guardarSenha(s);
+    render(d);
+    preencherConfig();
+  });
+  $("sair").addEventListener("click", () => { guardarSenha(""); render(estado); });
+
+  $("configForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = await enviar({
+      action: "config", senha, dias: diasMarcados(), data: $("cData").value,
+      horario: $("cHora").value, local: $("cLocal").value, mapa: $("cMapa").value.trim()
+    }, "adminFeedback");
+    if (d) { preencherConfig(); aviso("✅ Jogo salvo: " + diaTexto(d.jogo.data) + ", " + hora(d.jogo.horario) + ".", false, "adminFeedback"); }
+  });
+  $("sortear").addEventListener("click", async () => {
+    if (estado.sorteio && !confirm("Já existe um sorteio. Trocar por um novo?")) return;
+    const d = await enviar({ action: "draw", senha, times: +$("nTimes").value }, "adminFeedback");
+    if (d) $("sorteioBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("apagarSorteio").addEventListener("click", async () => {
+    if (!confirm("Apagar os times sorteados?")) return;
+    if (await enviar({ action: "undraw", senha }, "adminFeedback")) aviso("Sorteio apagado.", false, "adminFeedback");
+  });
+  $("limpar").addEventListener("click", async () => {
+    if (!confirm("Apagar TODOS os nomes, a espera e o sorteio? Não dá para desfazer.")) return;
+    if (await enviar({ action: "clear", senha }, "adminFeedback")) aviso("Lista limpa.", false, "adminFeedback");
+  });
+
+  /* ---------- Copiar para o WhatsApp ---------- */
+  async function copiar(texto, botao) {
+    const original = botao.dataset.texto || (botao.dataset.texto = botao.textContent);
+    let deu = true;
+    try { await navigator.clipboard.writeText(texto); } catch (e) { deu = false; }
+    botao.textContent = deu ? "✅ Copiado! Cole no grupo" : "O celular não deixou copiar";
+    setTimeout(() => { botao.textContent = original; }, 2500);
+  }
+  function cabecalho() {
+    const g = estado.jogo;
+    return g ? "📅 " + diaTexto(g.data) + " às " + hora(g.horario) + "\n🏟️ " + g.local + "\n📍 " + g.mapa + "\n\n" : "";
+  }
+  $("copiarLista").addEventListener("click", e => {
+    const espera = estado.espera || [];
+    let t = "⚽ *RACHA REAL MADRUGA*\n" + cabecalho();
+    t += estado.jogadores.filter(j => j.nome).map(j => j.vaga + ". " + j.nome).join("\n");
+    if (espera.length) t += "\n\n⏳ *Espera*\n" + espera.map(j => j.posicao + ". " + j.nome).join("\n");
+    copiar(t + "\n\nConfirme aqui: " + location.href.split(/[?#]/)[0], e.currentTarget);
+  });
+  $("copiarTimes").addEventListener("click", e => {
+    copiar("🎲 *TIMES DO RACHA*\n" + cabecalho() + estado.sorteio.times.map((t, i) =>
+      "*Time " + (i + 1) + "*\n" + t.map(n => "• " + n).join("\n")).join("\n\n"), e.currentTarget);
+  });
+
+  setStatus("Atualizando...", true);
+  carregar();
+  setInterval(carregar, 8000);
+  document.addEventListener("visibilitychange", carregar);
+
+  $("rulesButton").addEventListener("click", () => {
+    const aberto = $("rules").classList.toggle("open");
+    $("rulesButton").setAttribute("aria-expanded", String(aberto));
+    $("rulesButton").textContent = aberto ? "⚽ OCULTAR REGRAS ▲" : "⚽ VER REGRAS DO RACHA ▼";
   });
 </script>
 </body>
